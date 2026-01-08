@@ -66,7 +66,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc, shouldPlay }) => {
   }, [shouldPlay, videoId]);
 
   const togglePlay = () => {
-    if (iframeRef.current && iframeRef.current.contentWindow) {
+    if (videoId && iframeRef.current && iframeRef.current.contentWindow) {
       const command = isPlaying ? "pauseVideo" : "playVideo";
       iframeRef.current.contentWindow.postMessage(
         JSON.stringify({
@@ -76,6 +76,15 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc, shouldPlay }) => {
         }),
         "*"
       );
+      setIsPlaying(!isPlaying);
+    } else if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play().catch((error) => {
+          console.log("Playback failed:", error);
+        });
+      }
       setIsPlaying(!isPlaying);
     }
   };
@@ -88,6 +97,9 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc, shouldPlay }) => {
           <source src={audioSrc} type="audio/mp3" />
           Your browser does not support the audio element.
         </audio>
+         <button className="audio-control" onClick={togglePlay}>
+        <i className={`fas ${isPlaying ? "fa-pause" : "fa-play"}`}></i>
+      </button>
       </div>
     );
   }
