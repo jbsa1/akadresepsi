@@ -45,9 +45,9 @@ const App: React.FC = () => {
 
   return (
     <div className="app">
-        <div className="main-layout">
-          <div className="left"></div>
-          <div className="right">
+      <div className="main-layout">
+        <div className="left"></div>
+        <div className="right">
           {/* Hero Section - Always Visible */}
           {isHero && (
             <Hero
@@ -206,8 +206,11 @@ const App: React.FC = () => {
                 {/* RSVP Form */}
                 <RSVPForm guest={getGuestName()} />
 
-                 {/* Footer */}
-                 <Footer audioSrc="https://www.youtube.com/watch?v=02rXCHz0zU8&list=RD02rXCHz0zU8&start_radio=1" />
+                {/* Footer */}
+                <Footer
+                  audioSrc="https://www.youtube.com/watch?v=02rXCHz0zU8&list=RD02rXCHz0zU8&start_radio=1&mute=1"
+                  shouldPlay={invitationOpened}
+                />
               </motion.div>
             )}
           </AnimatePresence>

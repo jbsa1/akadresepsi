@@ -1,33 +1,80 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 
 interface AudioPlayerProps {
   audioSrc: string;
+  shouldPlay: boolean;
 }
 
-const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc }) => {
-  const [isPlaying, setIsPlaying] = useState(true); // Default true karena autoplay
+const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc, shouldPlay }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   // Extract YouTube video ID from URL
   const getYouTubeVideoId = (url: string): string | null => {
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const regExp =
+      /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
-    return (match && match[2].length == 11) ? match[2] : null;
+    return match && match[2].length == 11 ? match[2] : null;
   };
 
   const videoId = getYouTubeVideoId(audioSrc);
 
+  useEffect(() => {
+    if (shouldPlay && !isPlaying) {
+      if (videoId) {
+        // For YouTube, attempt to play
+        if (iframeRef.current && iframeRef.current.contentWindow) {
+          iframeRef.current.contentWindow.postMessage(
+            JSON.stringify({
+              event: "command",
+              func: "playVideo",
+              args: [],
+            }),
+            "*"
+          );
+          // Unmute immediately for iOS compatibility
+          iframeRef.current.contentWindow.postMessage(
+            JSON.stringify({
+              event: "command",
+              func: "unMute",
+              args: [],
+            }),
+            "*"
+          );
+          setIsPlaying(true);
+        }
+      } else {
+        // For local audio
+        if (audioRef.current) {
+          audioRef.current
+            .play()
+            .then(() => {
+              setIsPlaying(true);
+            })
+            .catch((error) => {
+              console.log(
+                "Autoplay blocked, user interaction required:",
+                error
+              );
+              // Keep isPlaying false, show play button
+            });
+        }
+      }
+    }
+  }, [shouldPlay, videoId]);
+
   const togglePlay = () => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
-      const command = isPlaying ? 'pauseVideo' : 'playVideo';
+      const command = isPlaying ? "pauseVideo" : "playVideo";
       iframeRef.current.contentWindow.postMessage(
         JSON.stringify({
-          event: 'command',
+          event: "command",
           func: command,
-          args: []
+          args: [],
         }),
-        '*'
+        "*"
       );
       setIsPlaying(!isPlaying);
     }
@@ -37,7 +84,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc }) => {
     // Fallback to regular audio if not YouTube URL
     return (
       <div className="audio-player">
-        <audio autoPlay loop preload="metadata">
+        <audio ref={audioRef} loop preload="metadata">
           <source src={audioSrc} type="audio/mp3" />
           Your browser does not support the audio element.
         </audio>
@@ -55,11 +102,17 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc }) => {
         frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
-        style={{ display: 'none' }}
+        style={{
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          opacity: 0,
+          pointerEvents: "none",
+        }}
         title="Background Music"
       ></iframe>
       <button className="audio-control" onClick={togglePlay}>
-        <i className={`fas ${isPlaying ? 'fa-pause' : 'fa-play'}`}></i>
+        <i className={`fas ${isPlaying ? "fa-pause" : "fa-play"}`}></i>
       </button>
     </div>
   );
@@ -67,13 +120,16 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioSrc }) => {
 
 interface FooterProps {
   audioSrc?: string;
+  shouldPlay?: boolean;
 }
 
-const Footer: React.FC<FooterProps> = ({ audioSrc }) => {
+const Footer: React.FC<FooterProps> = ({ audioSrc, shouldPlay }) => {
   return (
     <footer className="footer">
       <div className="footer-content">
-        {audioSrc && <AudioPlayer audioSrc={audioSrc} />}
+        {audioSrc && (
+          <AudioPlayer audioSrc={audioSrc} shouldPlay={shouldPlay || false} />
+        )}
 
         <motion.div
           className="footer-text"
