@@ -207,10 +207,10 @@ const App: React.FC = () => {
                 <RSVPForm guest={getGuestName()} />
 
                 {/* Footer */}
-                <Footer
-                  audioSrc="https://www.youtube.com/watch?v=02rXCHz0zU8&list=RD02rXCHz0zU8&start_radio=1&mute=1"
-                  shouldPlay={invitationOpened}
-                />
+                 <Footer
+                   audioSrc="/music/music.mp3"
+                   shouldPlay={invitationOpened}
+                 />
               </motion.div>
             )}
           </AnimatePresence>
