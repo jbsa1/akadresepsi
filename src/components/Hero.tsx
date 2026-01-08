@@ -23,7 +23,10 @@ const Hero: React.FC<HeroProps> = ({
           <div className="hero-divider"></div>
           <div className="hero-greeting">Dear,</div>
           <div className="hero-guest-name">{guestName}</div>
-          <button className="hero-open-btn" onClick={onOpenInvitation}>
+          <button
+            className="hero-open-btn"
+            onClick={(onOpenInvitation, shouldPlay)}
+          >
             Open Invitation
           </button>
         </div>
